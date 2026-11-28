@@ -30,7 +30,8 @@ fueran código.
 /sdd:new my-change
 ```
 
-¿Usas otro agente? Mira [Instalación](#instalación).
+¿Usas otro agente? Mira [Instalación](#instalación). Qué cambió en cada versión:
+[CHANGELOG.md](../../CHANGELOG.md).
 
 ## Qué obtienes
 
@@ -212,6 +213,27 @@ sdd ci                # comprobación para CI (store + gates; --strict-tasks fal
 sdd doctor            # herramientas detectadas, adaptadores instalados, guards activos
 sdd guard install     # guard universal de pre-commit de git (cualquier agente, cualquier persona)
 sdd --version         # imprime la versión del CLI
+sdd help              # referencia completa del CLI con todas las opciones
+```
+
+### En CI
+
+`sdd ci` sale con `1` cuando falla una compuerta, así que sirve como check obligatorio.
+Agrega `--strict-tasks` para que también falle mientras quede alguna tarea sin marcar:
+
+```yaml
+# .github/workflows/sdd.yml
+name: sdd
+on: [pull_request]
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npx keel-sdd ci --strict-tasks
 ```
 
 ## Qué incluye el pipeline
@@ -225,7 +247,10 @@ sdd --version         # imprime la versión del CLI
 - **Aprendizaje por postmortem** — tras archivar, lo planeado se contrasta con lo que
   realmente pasó en git y se guarda en `keel/lessons/`; los patrones recurrentes se
   convierten en actualizaciones de steering PROPUESTAS (nunca se aplican solas). El
-  sistema mejora con el uso.
+  sistema mejora con el uso. Si hay una herramienta de memoria o steering compartido
+  (`shared_steering` en config, o `~/.keel/steering/`), también puede guardar un
+  resumen destilado de 3 a 5 líneas para que tus otros repos lo aprovechen;
+  `keel/lessons/` del repo sigue siendo la fuente de verdad.
 - **Detección de drift** — el `git log` de los archivos tocados frente a las fechas de
   los artefactos, clasificado en: `CODE_UNTRACKED` / `SPEC_STALE` / `DESIGN_STALE` /
   `ARTIFACT_UNDONE`.

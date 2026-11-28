@@ -28,7 +28,8 @@ Everything is plain files under `keel/`, reviewed in your pull requests like cod
 /sdd:new my-change
 ```
 
-Using another agent? See [Install](#install).
+Using another agent? See [Install](#install). What changed in each release:
+[CHANGELOG.md](CHANGELOG.md).
 
 ## What you get
 
@@ -207,6 +208,27 @@ sdd ci                # CI gate check (store + gates; --strict-tasks fails on [ 
 sdd doctor            # tools detected, adapters installed, guards active
 sdd guard install     # universal git pre-commit guard (any agent, any human)
 sdd --version         # print CLI version
+sdd help              # full CLI reference with every flag
+```
+
+### In CI
+
+`sdd ci` exits `1` when a gate fails, so it works as a required check. Add
+`--strict-tasks` to also fail while any task is still unchecked:
+
+```yaml
+# .github/workflows/sdd.yml
+name: sdd
+on: [pull_request]
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npx keel-sdd ci --strict-tasks
 ```
 
 ## What is in the pipeline
@@ -218,7 +240,10 @@ sdd --version         # print CLI version
   APIs, tests); each BREAKS row must become a task or the pipeline blocks.
 - **Postmortem learning** — after archive, plan vs git reality is reconciled into
   `keel/lessons/`, and recurring patterns become PROPOSED steering updates
-  (never auto-applied). The system gets sharper with use.
+  (never auto-applied). The system gets sharper with use. When a memory tool or shared
+  steering (`shared_steering` in config, or `~/.keel/steering/`) is available, it can
+  also save a 3–5 line distilled takeaway so your other repos benefit; the repo's
+  `keel/lessons/` stays the source of truth.
 - **Drift detection** — `git log` of touched files vs artifact dates, classified:
   `CODE_UNTRACKED` / `SPEC_STALE` / `DESIGN_STALE` / `ARTIFACT_UNDONE`.
 - **Steering docs** — `keel/steering/{product,tech,structure}.md` refreshed after
